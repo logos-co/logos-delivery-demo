@@ -11,9 +11,9 @@
   };
 
   inputs = {
-    # Same release logos-delivery-module pins. Below 0.2.5 binary event
+    # Follows master; flake.lock holds the revision. Below 0.2.5 binary event
     # payloads arrive empty (logos-cpp-sdk#99).
-    logos-module-builder.url = "github:logos-co/logos-module-builder/0.3.1";
+    logos-module-builder.url = "github:logos-co/logos-module-builder";
     # follows keeps the module on our builder: emitter and consumer must agree
     # on the binary event wire form.
     delivery_module = {

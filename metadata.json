@@ -7,6 +7,7 @@
   "category": "messaging",
   "description": "Educational UI demo for logos-delivery-module: subscribe to content topics, send and receive messages, see which delivery_module API calls back each interaction.",
   "main": "delivery_demo_plugin",
+  "backend": "module",
   "view": "qml/Main.qml",
   "icon": "src/icons/mail.png",
   "dependencies": ["delivery_module", "rln_module"],
