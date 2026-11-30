@@ -17,7 +17,7 @@
     # follows keeps the module on our builder: emitter and consumer must agree
     # on the binary event wire form.
     delivery_module = {
-      url = "github:logos-co/logos-delivery-module/b39a0180645cd880bd2b0fec107b79adc4cba01c";
+      url = "github:logos-co/logos-delivery-module/v0.4.0-rc.5";
       inputs.logos-module-builder.follows = "logos-module-builder";
     };
     # The demo reads RLN state itself, so it needs its own generated client:
