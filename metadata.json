@@ -9,7 +9,7 @@
   "main": "delivery_demo_plugin",
   "view": "qml/Main.qml",
   "icon": "src/icons/mail.png",
-  "dependencies": ["delivery_module", "liblogos_rln_module"],
+  "dependencies": ["delivery_module", "rln_module"],
   "codegen": {
     "rep": "src/delivery_demo.rep",
     "backend_class": "DeliveryDemoBackend",

@@ -796,7 +796,7 @@ Item {
                                  : root.rlnMembershipStateValue.length > 0
                                  ? Theme.palette.error
                                  : Theme.palette.textSecondary
-                        tip: "<b>liblogos_rln_module.get_membership_state(registryId, rlnIdentifier)</b>"
+                        tip: "<b>rln_module.get_membership_state(registryId, rlnIdentifier)</b>"
                            + "<br><br>The membership backing this scope, re-read every 10 s and "
                            + "immediately on the module's <code>membership_state_changed</code> "
                            + "push.<br><br>"
@@ -818,7 +818,7 @@ Item {
                                  : root.rlnRemainingValue <= Math.max(1, root.rlnRateLimitValue / 10)
                                                                  ? Theme.palette.warning
                                  :                                 Theme.palette.success
-                        tip: "<b>liblogos_rln_module.get_epoch_quota(registryId, rlnIdentifier, "
+                        tip: "<b>rln_module.get_epoch_quota(registryId, rlnIdentifier, "
                            + "timestamp)</b><br><br>"
                            + "The budget still unspent in the current epoch over this "
                            + "membership's rate limit. Polled every 2 s, and again on every proof "

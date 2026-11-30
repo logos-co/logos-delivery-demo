@@ -2,7 +2,7 @@
 
 // Generated umbrella: LogosModules (behind modules()) from
 // metadata.json#dependencies — the Qt-typed delivery_module and
-// liblogos_rln_module wrappers.
+// rln_module wrappers.
 #include "logos_sdk.h"
 #include "logos_types.h"
 
@@ -155,7 +155,7 @@ void DeliveryDemoBackend::wireEvents()
 
     // A push from the RLN module's confirmation poller. get_membership_state
     // stays the authority, so this only wakes an immediate re-read.
-    modules().liblogos_rln_module.onMembership_state_changed(
+    modules().rln_module.onMembership_state_changed(
         [this](const QString& registryId, const QString& rlnIdentifier,
                const QString& membershipHash, const QString& state, const QString& previous) {
             if (registryId != m_rlnRegistryId) return;
@@ -167,7 +167,7 @@ void DeliveryDemoBackend::wireEvents()
         });
 }
 
-// liblogos_rln_module answers `result` methods with the value as a QVariantMap
+// rln_module answers `result` methods with the value as a QVariantMap
 // and `tstr` methods with a JSON string, so both shapes reach this.
 static QJsonObject rlnObject(const QVariant& value)
 {
@@ -215,7 +215,7 @@ void DeliveryDemoBackend::pollRlnQuota()
     // The same clock reading a send would stamp on its message: the epoch is
     // derived from the timestamp, not from the module's own clock.
     const QString now = QString::number(QDateTime::currentSecsSinceEpoch());
-    modules().liblogos_rln_module.get_epoch_quotaAsync(
+    modules().rln_module.get_epoch_quotaAsync(
         m_rlnRegistryId, m_rlnIdentifier, now, [this](LogosResult result) {
             QMetaObject::invokeMethod(this, [this, result]() {
                 if (!result.success) {
@@ -237,7 +237,7 @@ void DeliveryDemoBackend::pollRlnMembership()
 {
     if (!isContextReady() || m_rlnRegistryId.isEmpty()) return;
 
-    modules().liblogos_rln_module.get_membership_stateAsync(
+    modules().rln_module.get_membership_stateAsync(
         m_rlnRegistryId, m_rlnIdentifier, [this](QString reply) {
             QMetaObject::invokeMethod(this, [this, reply]() {
                 const QJsonObject obj = QJsonDocument::fromJson(reply.toUtf8()).object();

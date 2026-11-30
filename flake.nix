@@ -17,16 +17,13 @@
     # follows keeps the module on our builder: emitter and consumer must agree
     # on the binary event wire form.
     delivery_module = {
-      url = "github:logos-co/logos-delivery-module/v0.4.0-rc.1";
+      url = "github:logos-co/logos-delivery-module/v0.4.0-rc.5";
       inputs.logos-module-builder.follows = "logos-module-builder";
-      inputs.liblogos_rln_module.follows = "liblogos_rln_module";
     };
     # The demo reads RLN state itself, so it needs its own generated client:
     # the builder resolves a declared dependency only from a same-named input.
-    # delivery_module follows this one — two instances would bundle twice.
-    liblogos_rln_module.url = "git+https://github.com/logos-co/logos-rln-modules?ref=main&rev=a814e7feda974a16eaa5dd50667b8fd843177f0e&dir=logos-rln-module";
-    # Must match delivery_module's lez pin; follows drops its own override.
-    liblogos_rln_module.inputs.liblogos_lez_rln_module.url = "git+https://github.com/logos-co/logos-rln-modules?ref=main&rev=a814e7feda974a16eaa5dd50667b8fd843177f0e&dir=logos-lez-rln-module";
+    # It follows delivery_module's pin — two instances would bundle twice.
+    rln_module.follows = "delivery_module/rln_module";
   };
 
   outputs = inputs@{ logos-module-builder, ... }:

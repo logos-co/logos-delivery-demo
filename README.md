@@ -6,7 +6,7 @@ A small `ui_qml` module that demonstrates **how an application uses [`logos-deli
 
 This repo is the runnable companion to the journey doc [**Use the Logos Delivery module API from an app**](https://github.com/logos-co/logos-docs/blob/main/docs/messaging/journeys/use-the-logos-delivery-module-api-from-an-app.md) — every code path in the doc is exercised here, and every interactive control has an info button explaining which `delivery_module` API call it triggers.
 
-Pinned to `logos-delivery-module` [**`v0.4.0-rc.1`**](https://github.com/logos-co/logos-delivery-module/tree/v0.4.0-rc.1).
+Pinned to `logos-delivery-module` [**`v0.4.0-rc.5`**](https://github.com/logos-co/logos-delivery-module/tree/v0.4.0-rc.5).
 
 ![Screenshot of the demo running on logos.dev](docs/screenshot.png)
 
@@ -47,12 +47,21 @@ Install the `.lgx` into a Logos host (e.g. `logos-basecamp` or `logoscore`):
 lgpm install ./result/logos-delivery_demo-module.lgx --to ./modules
 ```
 
+The host also needs `delivery_module` and the RLN chain it requires — `rln_module`, `rln_lez_module` and `membership_allocation_client_module` — or `delivery_module` does not load. `delivery_module`'s flake exports all four at the revisions it pins (`nix run` bundles them already):
+
+```bash
+for pkg in lgx rln_module-lgx rln_lez_module-lgx membership_allocation_client_module-lgx; do
+  nix build "github:logos-co/logos-delivery-module/v0.4.0-rc.5#$pkg" -o "dep-$pkg"
+  lgpm install ./dep-$pkg/*.lgx --to ./modules
+done
+```
+
 ## Repository layout
 
 ```
 logos-delivery-demo/
 ├── flake.nix                            # pins delivery_module
-├── metadata.json                        # type: ui_qml, interface: universal, deps: [delivery_module, liblogos_rln_module]
+├── metadata.json                        # type: ui_qml, interface: universal, deps: [delivery_module, rln_module]
 ├── CMakeLists.txt
 └── src/
     ├── delivery_demo.rep                # Qt Remote Objects contract (the view contract)
@@ -79,11 +88,11 @@ The node is **not** started automatically. On start-up the playground shows only
 
 RLN has no method to call: the `preset` given to `createNode` selects the registry, the application identifier and the epoch size together, since every node of a deployment must agree on all three. **`logos.test`** runs with RLN on; **`logos.dev`** runs with it off. A deployment of your own supplies its table through `delivery_module`'s `LOGOS_DELIVERY_RLN_PRESETS` file.
 
-With RLN on, the node needs `liblogos_rln_module` and `liblogos_lez_rln_module` installed and an active membership, or it fails at `start`. Registration happens out of band, in the RLN membership UI — never through this demo.
+`delivery_module` requires `rln_module`, `rln_lez_module` and `membership_allocation_client_module` installed even with RLN off, or it does not load. With RLN on, the node also needs an active membership, or it fails at `start`. Registration happens out of band, in the RLN membership UI — never through this demo.
 
 #### The RLN panel
 
-The panel follows `rlnState` — `Disabled`, `Initializing`, `Ready` or `Failed`. Once RLN is `Ready` it reads the node's registry, identifier and epoch size back from `rlnState` and gives way to the live figures, which stay for the rest of the session. The figures come from `liblogos_rln_module` directly — the demo declares it as a dependency of its own, alongside `delivery_module`, so it gets a generated client for it:
+The panel follows `rlnState` — `Disabled`, `Initializing`, `Ready` or `Failed`. Once RLN is `Ready` it reads the node's registry, identifier and epoch size back from `rlnState` and gives way to the live figures, which stay for the rest of the session. The figures come from `rln_module` directly — the demo declares it as a dependency of its own, alongside `delivery_module`, so it gets a generated client for it:
 
 - **Membership** — `get_membership_state(registryId, rlnIdentifier)`, re-read every 10 s and immediately on the module's `membership_state_changed` push. `active` and `grace_period` can generate proofs; `pending` is a submitted registration still confirming; `unknown` means nothing resolves for the scope and `createNode` will fail at start.
 - **Messages left this epoch** — `get_epoch_quota(registryId, rlnIdentifier, timestamp)`, polled every 2 s and again on every proof the node generates. This is the budget still unspent over the membership's rate limit. The read is purely local and advisory: `generate_proof` remains the allocation authority, so a send can still fail `budget_exhausted` if the budget went between the read and the proof. A rate limit of `0` always means no usable membership rather than an exhausted budget.
@@ -130,7 +139,7 @@ The demo specifies no ports, and its layered config gets ephemeral p2p ports fro
 ## References
 
 - [Journey doc — Use the Logos Delivery module API from an app](https://github.com/logos-co/logos-docs/blob/main/docs/messaging/journeys/use-the-logos-delivery-module-api-from-an-app.md)
-- [`logos-delivery-module` @ v0.4.0-rc.1](https://github.com/logos-co/logos-delivery-module/tree/v0.4.0-rc.1) — the module this demo drives
+- [`logos-delivery-module` @ v0.4.0-rc.5](https://github.com/logos-co/logos-delivery-module/tree/v0.4.0-rc.5) — the module this demo drives
 - [`logos-module-builder` — the Nix flake library this demo builds with](https://github.com/logos-co/logos-module-builder)
 - [Logos module developer guide](https://github.com/logos-co/logos-tutorial/blob/master/logos-developer-guide.md) — full walkthrough of module dev, `LogosResult`, generated wrappers
 - [LIP-23 — content topic format](https://lip.logos.co/messaging/informational/23/topics.html)
