@@ -6,7 +6,7 @@ A small `ui_qml` module that demonstrates **how an application uses [`logos-deli
 
 This repo is the runnable companion to the journey doc [**Use the Logos Delivery module API from an app**](https://github.com/logos-co/logos-docs/blob/main/docs/messaging/journeys/use-the-logos-delivery-module-api-from-an-app.md) — every code path in the doc is exercised here, and every interactive control has an info button explaining which `delivery_module` API call it triggers.
 
-Pinned to `logos-delivery-module` [**`v0.4.0-rc.5`**](https://github.com/logos-co/logos-delivery-module/tree/v0.4.0-rc.5).
+Pinned to `logos-delivery-module` [**`v0.4.0`**](https://github.com/logos-co/logos-delivery-module/tree/v0.4.0).
 
 ![Screenshot of the demo running on logos.dev](docs/screenshot.png)
 
@@ -51,7 +51,7 @@ The host also needs `delivery_module` and the RLN chain it requires — `rln_mod
 
 ```bash
 for pkg in lgx rln_module-lgx rln_lez_module-lgx membership_allocation_client_module-lgx; do
-  nix build "github:logos-co/logos-delivery-module/v0.4.0-rc.5#$pkg" -o "dep-$pkg"
+  nix build "github:logos-co/logos-delivery-module/v0.4.0#$pkg" -o "dep-$pkg"
   lgpm install ./dep-$pkg/*.lgx --to ./modules
 done
 ```
@@ -139,7 +139,7 @@ The demo specifies no ports, and its layered config gets ephemeral p2p ports fro
 ## References
 
 - [Journey doc — Use the Logos Delivery module API from an app](https://github.com/logos-co/logos-docs/blob/main/docs/messaging/journeys/use-the-logos-delivery-module-api-from-an-app.md)
-- [`logos-delivery-module` @ v0.4.0-rc.5](https://github.com/logos-co/logos-delivery-module/tree/v0.4.0-rc.5) — the module this demo drives
+- [`logos-delivery-module` @ v0.4.0](https://github.com/logos-co/logos-delivery-module/tree/v0.4.0) — the module this demo drives
 - [`logos-module-builder` — the Nix flake library this demo builds with](https://github.com/logos-co/logos-module-builder)
 - [Logos module developer guide](https://github.com/logos-co/logos-tutorial/blob/master/logos-developer-guide.md) — full walkthrough of module dev, `LogosResult`, generated wrappers
 - [LIP-23 — content topic format](https://lip.logos.co/messaging/informational/23/topics.html)
