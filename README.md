@@ -13,7 +13,7 @@ Pinned to `logos-delivery-module` [**`v0.4.0`**](https://github.com/logos-co/log
 ## What it shows
 
 - Declaring `delivery_module` as a Logos module dependency (in `metadata.json` and `flake.nix`)
-- Reaching `delivery_module` through the typed `modules()` accessor of `LogosUiPluginContext`, armed in `onContextReady()` — the `LogosAPI*`/`initLogos` plumbing is generated, not hand-written
+- Reaching `delivery_module` through the typed `modules()` accessor of `LogosModuleContext`, armed in `onContextReady()` — the `LogosAPI*`/`initLogos` plumbing is generated, not hand-written
 - Bootstrapping the node from the UI with `createNode(...)` and `start()`, with `LogosResult` checks — the fleet (`logos.test` / `logos.dev`, defaulting to `logos.test`), node mode (`Core` / `Edge`) and sender anonymity level (`None` / `Preferred` / `Required`) are picked from dropdowns
 - An **advanced** toggle that swaps those dropdowns for the raw `createNode` config, so the parts the dropdowns don't reach are still reachable — `entry-node` to peer with a local node instead of a fleet, `cluster-id`, ports, or a lower `entryLayer`. The config passes through to logos-delivery verbatim; the demo only checks it is well-formed JSON
 - Following RLN bring-up with `rlnState()` and `rlnStateChanged` — the preset given to `createNode` decides whether RLN is on and which deployment it uses, so there is nothing to configure
@@ -21,9 +21,9 @@ Pinned to `logos-delivery-module` [**`v0.4.0`**](https://github.com/logos-co/log
 - Surfacing `connectionStateChanged` as a live status badge
 - The **Reliable Channels API**: `channelCreate(channelId, contentTopic, senderId)` / `channelExists` / `channelSend` / `channelClose`, with the `channelMessageReceived` / `channelMessageSent` / `channelMessageError` events surfaced in the event log
 - A **global event log** that renders every observed event verbatim — `messageReceived`, `messageSent`, `messagePropagated`, `messageError`, `channelMessageReceived`, `channelMessageSent`, `channelMessageError`, plus the local return values of every playground call — colour-coded by event kind, with every field selectable so you can copy hashes, topics, payloads, request ids
-- A **method-call playground** at the bottom: one card per public `delivery_module` API call, rendered as `methodName(arg…)` with a `Call` button — every interaction is reflected as a row in the event log above. It follows the node's two phases: while there is no node it shows the **RLN** and **Configuration** panels, and once the node is up it swaps Configuration for the API panels — **Messaging** (`subscribe`, `unsubscribe`, `send`) and **Reliable Channels** (`channelCreate`, `channelExists`, `channelSend`, `channelClose`) side by side. The **RLN** panel sits above them across both phases: it shows RLN's bring-up state until RLN is `Ready`, then the membership state and epoch budget live. `createNode`'s three arguments are fixed-choice enums picked from dropdowns, unless **Advanced config** in the Configuration panel's title bar swaps them for the raw config; message payloads are raw **bytes**: a global **Payload format** dropdown in the header switches between **HEX** and **UTF-8** for both payload entry and how payloads render in the event log (switching re-renders payloads already logged)
-- An info `?` chip next to every interactive element with a tooltip spelling out the exact `delivery_module` call behind it — the demo doubles as live API documentation
-- Using **[`Logos.Theme`](https://github.com/logos-co/logos-design-system) and `Logos.Controls`** for tokens, colors, and themed components — no hard-coded styling in the demo
+- A **method-call playground** at the bottom: one card per public `delivery_module` API call, rendered as `methodName(arg…)` with a `Call` button — every interaction is reflected as a row in the event log above. It follows the node's two phases: while there is no node it shows the **RLN** and **Configuration** panels, and once the node is up it swaps Configuration for the API panels — **Messaging** (`subscribe`, `unsubscribe`, `send`) and **Reliable Channels** (`channelCreate`, `channelExists`, `channelSend`, `channelClose`) side by side, or one above the other where the window is narrow. The **RLN** panel sits above them across both phases: it shows RLN's bring-up state until RLN is `Ready`, then the membership state and epoch budget live. `createNode`'s three arguments are fixed-choice enums picked from dropdowns, unless **Advanced config** in the Configuration panel's title bar swaps them for the raw config; message payloads are raw **bytes**: a global **Payload format** dropdown in the header switches between **HEX** and **UTF-8** for both payload entry and how payloads render in the event log (switching re-renders payloads already logged)
+- An info `i` button next to every interactive element that opens an explanation of the exact `delivery_module` call behind it — the demo doubles as live API documentation. It opens on a click or a tap, so it reads on a phone too
+- Using **[`Logos.Theme`](https://github.com/logos-co/logos-design-system), `Logos.Controls` and `Logos.Layouts`** for tokens, colors, themed components and layouts — no hard-coded styling in the demo. The page fits a phone's width: it scrolls down instead of squeezing the event log, and each call's fields go under the method's name where they don't fit beside it
 
 ## Build & run
 
@@ -65,20 +65,19 @@ logos-delivery-demo/
 ├── CMakeLists.txt
 └── src/
     ├── delivery_demo.rep                # Qt Remote Objects contract (the view contract)
-    ├── DeliveryDemoBackend.h            # C++ backend
+    ├── DeliveryDemoBackend.h            # C++ backend (runs as the core module delivery_demo_backend)
     ├── DeliveryDemoBackend.cpp          # wires delivery_module events → QML, exposes slots
     └── qml/
         └── Main.qml                     # the UI
 ```
 
-The plugin interface and the `initLogos` plugin glue are **generated** at build time
-(`interface: "universal"` + the `codegen` block in `metadata.json`), so they are not in
-the tree: `logos-view-generator --backend ui` emits `delivery_demo_ui_interface.h`
-and `delivery_demo_ui_glue.{h,cpp}` into `generated_code/`. What stays hand-written
-is the `.rep` and the backend, which derives `DeliveryDemoSimpleSource` (from the
-`.rep`) plus `LogosUiPluginContext` (for `modules()` and `onContextReady()`).
+The plugin glue is **generated** at build time (`"backend": "module"` + the `codegen`
+block in `metadata.json`), so it is not in the tree: `logos-view-generator --backend
+ui-module` emits it into `generated_code/`. What stays hand-written is the `.rep` and
+the backend, which derives `DeliveryDemoSimpleSource` (from the `.rep`) plus
+`LogosModuleContext` (for `modules()` and `onContextReady()`).
 
-The C++ backend lives in the `ui-host` process; the QML view runs in the host application. They communicate over Qt Remote Objects (auto-generated from `delivery_demo.rep`).
+The C++ backend runs as the core module `delivery_demo_backend`; the QML view runs in the host application. They communicate over Qt Remote Objects (auto-generated from `delivery_demo.rep`).
 
 ## Network
 

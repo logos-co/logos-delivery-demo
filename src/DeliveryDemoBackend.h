@@ -3,16 +3,17 @@
 
 #include <QString>
 #include <QTimer>
-#include "logos_ui_plugin_context.h"
+#include "logos_module_context.h"
 #include "rep_delivery_demo_source.h"
 
 // View backend for the delivery demo. Derives the repc SimpleSource (the
-// contract QML's replica binds to) plus LogosUiPluginContext, which supplies
+// contract QML's replica binds to) plus LogosModuleContext, which supplies
 // onContextReady() and the typed modules() accessor to the dependencies
-// declared in metadata.json. The Q_PLUGIN_METADATA/initLogos plumbing that
-// used to live here is generated now (delivery_demo_ui_glue.*).
+// declared in metadata.json. It runs as the core module
+// delivery_demo_backend ("backend": "module"); the plugin glue around it is
+// generated.
 class DeliveryDemoBackend : public DeliveryDemoSimpleSource,
-                            public LogosUiPluginContext
+                            public LogosModuleContext
 {
     Q_OBJECT
 
